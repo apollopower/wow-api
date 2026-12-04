@@ -8,14 +8,17 @@ anyhow = "1"
 async-trait = "0.1"
 dotenvy = "0.15"
 dropshot = "0.18.0"
-reqwest = { version = "0.13", default-features = false, features = ["form", "json", "query", "rustls"] }
+reqwest = { version = "0.13", default-features = false, features = [
+  "form",
+  "json",
+  "query",
+  "rustls",
+] }
 schemars = "0.8.22"
 serde = { version = "1", features = ["derive"] }
 thiserror = "2"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync"] }
 
 [dev-dependencies]
-async-trait = "0.1"
-dotenvy = "0.15"
 http = "1"
 serde_json = "1"
