@@ -3,7 +3,6 @@
 //! It handles the OAuth client-credentials flow, caches the access token, and
 //! fetches typed JSON from the regional API host.
 
-use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use schemars::JsonSchema;
@@ -11,7 +10,7 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use tokio::sync::Mutex;
 
-use crate::config::{Config, Region};
+use crate::config::Config;
 
 /// A Battle.net request failed.
 #[derive(Debug, thiserror::Error)]
@@ -48,15 +47,10 @@ struct CachedToken {
 }
 
 /// Thread-safe client shared by every request handler.
-///
-/// Rust concept: `Clone` is cheap because the expensive parts live behind
-/// `Arc`. Cloning a `BnetClient` gives you another handle to the same HTTP
-/// connection pool and the same token cache.
-#[derive(Clone)]
 pub struct BnetClient {
     http: reqwest::Client,
-    config: Arc<Config>,
-    token: Arc<Mutex<Option<CachedToken>>>,
+    config: Config,
+    token: Mutex<Option<CachedToken>>,
 }
 
 impl BnetClient {
@@ -68,17 +62,9 @@ impl BnetClient {
 
         Ok(Self {
             http,
-            config: Arc::new(config),
-            token: Arc::new(Mutex::new(None)),
+            config,
+            token: Mutex::new(None),
         })
-    }
-
-    pub fn region(&self) -> Region {
-        self.config.region
-    }
-
-    pub fn locale(&self) -> &str {
-        &self.config.locale
     }
 
     /// Return a valid access token, fetching a new one if necessary.
